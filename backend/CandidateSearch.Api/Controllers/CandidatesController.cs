@@ -1,0 +1,53 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using CandidateSearch.Api.Data;
+using CandidateSearch.Api.DTOs;
+using CandidateSearch.Api.Models;
+
+namespace CandidateSearch.Api.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class CandidatesController : ControllerBase
+    {
+        private readonly AppDbContext _context;
+
+        public CandidatesController(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateCandidate(
+            CreateCandidateDto request)
+        {
+            // Check whether the tenant exists
+            var tenantExists = await _context.Tenants
+                .AnyAsync(t => t.Id == request.TenantId);
+
+            if (!tenantExists)
+            {
+                return BadRequest("Invalid TenantId.");
+            }
+
+            // Convert DTO into Candidate entity
+            var candidate = new Candidate
+            {
+                Name = request.Name,
+                Age = request.Age,
+                Gender = request.Gender,
+                Location = request.Location,
+                Education = request.Education,
+                TenantId = request.TenantId
+            };
+
+            // Add candidate to database
+            _context.Candidates.Add(candidate);
+
+            // Save changes to PostgreSQL
+            await _context.SaveChangesAsync();
+
+            return Ok(candidate);
+        }
+    }
+}
