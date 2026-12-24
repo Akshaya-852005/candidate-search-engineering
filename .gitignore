@@ -16,3 +16,10 @@ dist/
 
 # Logs
 *.log
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# User-specific files
+*.cache
