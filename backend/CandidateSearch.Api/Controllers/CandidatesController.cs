@@ -69,6 +69,33 @@ public async Task<IActionResult> GetCandidates([FromQuery] int tenantId)
 
     return Ok(candidates);
 }
+[HttpPut("{id}")]
+public async Task<IActionResult> UpdateCandidate(
+    int id,
+    UpdateCandidateDto request)
+{
+    // Find the candidate using the given ID
+    var candidate = await _context.Candidates
+        .FirstOrDefaultAsync(c => c.Id == id);
+
+    // Check whether the candidate exists
+    if (candidate == null)
+    {
+        return NotFound("Candidate not found.");
+    }
+
+    // Update the candidate's details
+    candidate.Name = request.Name;
+    candidate.Age = request.Age;
+    candidate.Gender = request.Gender;
+    candidate.Location = request.Location;
+    candidate.Education = request.Education;
+
+    // Save the updated details in PostgreSQL
+    await _context.SaveChangesAsync();
+
+    return Ok(candidate);
+}
 
     }
 }
