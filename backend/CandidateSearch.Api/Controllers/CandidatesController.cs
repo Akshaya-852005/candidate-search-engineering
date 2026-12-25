@@ -152,6 +152,15 @@ public async Task<IActionResult> SearchCandidates(
         EF.Functions.ILike(c.Gender, request.Gender.Trim()));
    }
 
+   // Apply location filter if provided
+if (!string.IsNullOrWhiteSpace(request.Location))
+{
+    query = query.Where(c =>
+        EF.Functions.ILike(
+            c.Location,
+            $"%{request.Location.Trim()}%"));
+}
+
     // Retrieve matching candidates
     var candidates = await query.ToListAsync();
 
