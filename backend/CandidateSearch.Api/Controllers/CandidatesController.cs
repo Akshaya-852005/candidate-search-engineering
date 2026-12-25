@@ -170,6 +170,28 @@ if (!string.IsNullOrWhiteSpace(request.Education))
             $"%{request.Education.Trim()}%"));
 }
 
+// Apply starting date filter if provided
+if (request.CreatedFrom.HasValue)
+{
+    var createdFromUtc = DateTime.SpecifyKind(
+        request.CreatedFrom.Value.Date,
+        DateTimeKind.Utc);
+
+    query = query.Where(c =>
+        c.CreatedAt >= createdFromUtc);
+}
+
+// Apply ending date filter if provided
+if (request.CreatedTo.HasValue)
+{
+    var createdToUtc = DateTime.SpecifyKind(
+        request.CreatedTo.Value.Date.AddDays(1),
+        DateTimeKind.Utc);
+
+    query = query.Where(c =>
+        c.CreatedAt < createdToUtc);
+}
+
     // Retrieve matching candidates
     var candidates = await query.ToListAsync();
 

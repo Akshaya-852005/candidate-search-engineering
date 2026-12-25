@@ -20,5 +20,9 @@ namespace CandidateSearch.Api.DTOs
         public string? Location { get; set; }
 
         public string? Education { get; set; }
+
+        public DateTime? CreatedFrom { get; set; }
+
+        public DateTime? CreatedTo { get; set; }
     }
 }
