@@ -192,10 +192,23 @@ if (request.CreatedTo.HasValue)
         c.CreatedAt < createdToUtc);
 }
 
-    // Retrieve matching candidates
-    var candidates = await query.ToListAsync();
+    var totalCount = await query.CountAsync();
 
-    return Ok(candidates);
+var candidates = await query
+    .OrderBy(c => c.Id)
+    .Skip((request.PageNumber - 1) * request.PageSize)
+    .Take(request.PageSize)
+    .ToListAsync();
+
+return Ok(new
+{
+    TotalCount = totalCount,
+    PageNumber = request.PageNumber,
+    PageSize = request.PageSize,
+    TotalPages = (int)Math.Ceiling(
+        (double)totalCount / request.PageSize),
+    Candidates = candidates
+});
 }
 
     }
