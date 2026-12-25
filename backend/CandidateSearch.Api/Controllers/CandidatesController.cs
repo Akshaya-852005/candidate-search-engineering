@@ -117,6 +117,27 @@ public async Task<IActionResult> DeleteCandidate(int id)
 
     return Ok("Candidate deleted successfully.");
 }
+[HttpGet("search")]
+public async Task<IActionResult> SearchCandidates(
+    [FromQuery] SearchCandidatesDto request)
+{
+    // Start with candidates belonging to the requested tenant
+    var query = _context.Candidates
+        .AsNoTracking()
+        .Where(c => c.TenantId == request.TenantId);
+
+    // Apply name search if the recruiter entered a name
+    if (!string.IsNullOrWhiteSpace(request.Name))
+    {
+        query = query.Where(c =>
+            EF.Functions.ILike(c.Name, $"%{request.Name.Trim()}%"));
+    }
+
+    // Retrieve matching candidates
+    var candidates = await query.ToListAsync();
+
+    return Ok(candidates);
+}
 
     }
 }
