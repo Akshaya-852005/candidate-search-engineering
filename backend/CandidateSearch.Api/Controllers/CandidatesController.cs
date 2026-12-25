@@ -126,11 +126,23 @@ public async Task<IActionResult> SearchCandidates(
         .AsNoTracking()
         .Where(c => c.TenantId == request.TenantId);
 
-    // Apply name search if the recruiter entered a name
+    // Apply name search if provided
     if (!string.IsNullOrWhiteSpace(request.Name))
     {
         query = query.Where(c =>
             EF.Functions.ILike(c.Name, $"%{request.Name.Trim()}%"));
+    }
+
+    // Apply minimum age filter if provided
+    if (request.MinAge.HasValue)
+    {
+        query = query.Where(c => c.Age >= request.MinAge.Value);
+    }
+
+    // Apply maximum age filter if provided
+    if (request.MaxAge.HasValue)
+    {
+        query = query.Where(c => c.Age <= request.MaxAge.Value);
     }
 
     // Retrieve matching candidates

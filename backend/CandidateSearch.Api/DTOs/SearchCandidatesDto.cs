@@ -8,5 +8,11 @@ namespace CandidateSearch.Api.DTOs
         public int TenantId { get; set; }
 
         public string? Name { get; set; }
+
+        [Range(0, 120)]
+        public int? MinAge { get; set; }
+
+        [Range(0, 120)]
+        public int? MaxAge { get; set; }
     }
 }
