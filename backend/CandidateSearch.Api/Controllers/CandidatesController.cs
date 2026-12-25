@@ -191,11 +191,46 @@ if (request.CreatedTo.HasValue)
     query = query.Where(c =>
         c.CreatedAt < createdToUtc);
 }
+// Validate sorting order
+if (request.SortOrder.ToLower() != "asc" &&
+    request.SortOrder.ToLower() != "desc")
+{
+    return BadRequest("SortOrder must be 'asc' or 'desc'.");
+}
 
+// Apply sorting
+switch (request.SortBy.ToLower())
+{
+    case "name":
+        query = request.SortOrder.ToLower() == "asc"
+            ? query.OrderBy(c => c.Name)
+            : query.OrderByDescending(c => c.Name);
+        break;
+
+    case "age":
+        query = request.SortOrder.ToLower() == "asc"
+            ? query.OrderBy(c => c.Age)
+            : query.OrderByDescending(c => c.Age);
+        break;
+
+    case "createdat":
+        query = request.SortOrder.ToLower() == "asc"
+            ? query.OrderBy(c => c.CreatedAt)
+            : query.OrderByDescending(c => c.CreatedAt);
+        break;
+
+    case "id":
+        query = request.SortOrder.ToLower() == "asc"
+            ? query.OrderBy(c => c.Id)
+            : query.OrderByDescending(c => c.Id);
+        break;
+
+    default:
+        return BadRequest("Invalid SortBy field. Use Id, Name, Age, or CreatedAt.");
+}
     var totalCount = await query.CountAsync();
 
 var candidates = await query
-    .OrderBy(c => c.Id)
     .Skip((request.PageNumber - 1) * request.PageSize)
     .Take(request.PageSize)
     .ToListAsync();
