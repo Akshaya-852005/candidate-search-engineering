@@ -96,6 +96,27 @@ public async Task<IActionResult> UpdateCandidate(
 
     return Ok(candidate);
 }
+[HttpDelete("{id}")]
+public async Task<IActionResult> DeleteCandidate(int id)
+{
+    // Find the candidate using the given ID
+    var candidate = await _context.Candidates
+        .FirstOrDefaultAsync(c => c.Id == id);
+
+    // Check whether the candidate exists
+    if (candidate == null)
+    {
+        return NotFound("Candidate not found.");
+    }
+
+    // Remove the candidate from the database
+    _context.Candidates.Remove(candidate);
+
+    // Save the changes in PostgreSQL
+    await _context.SaveChangesAsync();
+
+    return Ok("Candidate deleted successfully.");
+}
 
     }
 }
