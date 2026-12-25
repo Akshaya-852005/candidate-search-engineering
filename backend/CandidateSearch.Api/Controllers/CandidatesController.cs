@@ -161,6 +161,15 @@ if (!string.IsNullOrWhiteSpace(request.Location))
             $"%{request.Location.Trim()}%"));
 }
 
+// Apply education filter if provided
+if (!string.IsNullOrWhiteSpace(request.Education))
+{
+    query = query.Where(c =>
+        EF.Functions.ILike(
+            c.Education,
+            $"%{request.Education.Trim()}%"));
+}
+
     // Retrieve matching candidates
     var candidates = await query.ToListAsync();
 
