@@ -145,6 +145,13 @@ public async Task<IActionResult> SearchCandidates(
         query = query.Where(c => c.Age <= request.MaxAge.Value);
     }
 
+    // Apply gender filter if provided
+   if (!string.IsNullOrWhiteSpace(request.Gender))
+   {
+       query = query.Where(c =>
+        EF.Functions.ILike(c.Gender, request.Gender.Trim()));
+   }
+
     // Retrieve matching candidates
     var candidates = await query.ToListAsync();
 

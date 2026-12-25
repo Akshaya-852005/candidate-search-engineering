@@ -14,5 +14,7 @@ namespace CandidateSearch.Api.DTOs
 
         [Range(0, 120)]
         public int? MaxAge { get; set; }
+
+        public string? Gender { get; set; }
     }
 }
