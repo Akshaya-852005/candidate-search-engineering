@@ -49,5 +49,26 @@ namespace CandidateSearch.Api.Controllers
 
             return Ok(candidate);
         }
+        [HttpGet]
+public async Task<IActionResult> GetCandidates([FromQuery] int tenantId)
+{
+    // Check whether the tenant exists
+    var tenantExists = await _context.Tenants
+        .AnyAsync(t => t.Id == tenantId);
+
+    if (!tenantExists)
+    {
+        return NotFound("Tenant not found.");
+    }
+
+    // Retrieve candidates belonging to this tenant
+    var candidates = await _context.Candidates
+        .AsNoTracking()
+        .Where(c => c.TenantId == tenantId)
+        .ToListAsync();
+
+    return Ok(candidates);
+}
+
     }
 }
