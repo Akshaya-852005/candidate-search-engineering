@@ -1,0 +1,37 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background-color: #1e3a8a;
+  color: white;
+}
+
+.navbar-brand {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.navbar-user span {
+  font-size: 14px;
+}
+
+.navbar-user button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background-color: white;
+  color: #1e3a8a;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.navbar-user button:hover {
+  background-color: #dbeafe;
+}

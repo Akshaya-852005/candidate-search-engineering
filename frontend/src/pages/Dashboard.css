@@ -1,0 +1,16 @@
+.dashboard-container {
+  padding: 32px;
+  background-color: #f8fafc;
+  min-height: calc(100vh - 65px);
+}
+
+.dashboard-container h1 {
+  color: #1e293b;
+  margin-bottom: 8px;
+  font-size: 28px;
+}
+
+.dashboard-container p {
+  color: #64748b;
+  font-size: 15px;
+}
