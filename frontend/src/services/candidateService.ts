@@ -1,0 +1,72 @@
+const API_BASE_URL = "http://localhost:5181/api/candidates";
+
+export interface Candidate {
+  id: number;
+  name: string;
+  age: number;
+  gender: string;
+  location: string;
+  education: string;
+  createdAt: string;
+  lastLoginAt: string;
+  tenantId: number;
+  userId: number | null;
+}
+
+export interface CandidateSearchParams {
+  name?: string;
+  minAge?: number;
+  maxAge?: number;
+  gender?: string;
+  location?: string;
+  education?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  pageNumber?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortOrder?: string;
+}
+
+export interface CandidateSearchResponse {
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  candidates: Candidate[];
+}
+
+export const searchCandidates = async (
+  params: CandidateSearchParams = {}
+): Promise<CandidateSearchResponse> => {
+
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("Please log in to continue.");
+  }
+
+  const queryParams = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      queryParams.append(key, String(value));
+    }
+  });
+
+  const response = await fetch(
+    `${API_BASE_URL}/search?${queryParams.toString()}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to fetch candidates.");
+  }
+
+  return await response.json();
+};

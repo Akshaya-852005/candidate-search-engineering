@@ -1,6 +1,6 @@
 import "./Navbar.css";
 
-function Navbar() {
+function Navbar({ onLogout }: { onLogout: () => void }) {
   return (
     <nav className="navbar">
       <div className="navbar-brand">
@@ -9,13 +9,8 @@ function Navbar() {
 
       <div className="navbar-user">
         <span>Recruiter</span>
-        <button
-          onClick={() => {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
-            window.location.reload();
-          }}
-        >
+
+        <button onClick={onLogout}>
           Logout
         </button>
       </div>

@@ -2,7 +2,11 @@ import { useState } from "react";
 import "./Login.css";
 import { loginUser } from "../services/authService";
 
-function Login() {
+function Login({
+  onLoginSuccess,
+}: {
+  onLoginSuccess: () => void;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -17,10 +21,10 @@ function Login() {
     try {
       const data = await loginUser({ email, password });
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
+     localStorage.setItem("token", data.token);
+localStorage.setItem("user", JSON.stringify(data.user));
 
-      alert("Login successful!");
+onLoginSuccess();
     } catch (err) {
       setError(
         err instanceof Error

@@ -14,3 +14,69 @@
   color: #64748b;
   font-size: 15px;
 }
+
+/* Candidate list heading */
+.dashboard-container h2 {
+  color: #1e293b;
+  margin-top: 32px;
+  margin-bottom: 20px;
+  font-size: 22px;
+}
+
+/* Table container */
+.candidate-table-container {
+  width: 100%;
+  overflow-x: auto;
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Candidate table */
+.candidate-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+/* Table heading */
+.candidate-table th {
+  background-color: #eff6ff;
+  color: #1e40af;
+  padding: 15px;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Table data */
+.candidate-table td {
+  padding: 15px;
+  color: #334155;
+  font-size: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Hover effect */
+.candidate-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Loading and error messages */
+.error-message {
+  color: #dc2626 !important;
+  margin-top: 15px;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 20px;
+  }
+
+  .candidate-table th,
+  .candidate-table td {
+    padding: 12px;
+    white-space: nowrap;
+  }
+}
