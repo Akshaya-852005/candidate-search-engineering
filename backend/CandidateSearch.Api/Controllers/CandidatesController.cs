@@ -3,11 +3,14 @@ using Microsoft.EntityFrameworkCore;
 using CandidateSearch.Api.Data;
 using CandidateSearch.Api.DTOs;
 using CandidateSearch.Api.Models;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace CandidateSearch.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class CandidatesController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -21,9 +24,14 @@ namespace CandidateSearch.Api.Controllers
         public async Task<IActionResult> CreateCandidate(
             CreateCandidateDto request)
         {
+
+            if (!TryGetTenantId(out var tenantId))
+{
+    return Unauthorized("Invalid tenant information.");
+}
             // Check whether the tenant exists
             var tenantExists = await _context.Tenants
-                .AnyAsync(t => t.Id == request.TenantId);
+    .AnyAsync(t => t.Id == tenantId && t.IsActive);
 
             if (!tenantExists)
             {
@@ -38,7 +46,7 @@ namespace CandidateSearch.Api.Controllers
                 Gender = request.Gender,
                 Location = request.Location,
                 Education = request.Education,
-                TenantId = request.TenantId
+                TenantId = tenantId
             };
 
             // Add candidate to database
@@ -50,11 +58,16 @@ namespace CandidateSearch.Api.Controllers
             return Ok(candidate);
         }
         [HttpGet]
-public async Task<IActionResult> GetCandidates([FromQuery] int tenantId)
+public async Task<IActionResult> GetCandidates()
 {
+
+    if (!TryGetTenantId(out var tenantIdFromToken))
+{
+    return Unauthorized("Invalid tenant information.");
+}
     // Check whether the tenant exists
     var tenantExists = await _context.Tenants
-        .AnyAsync(t => t.Id == tenantId);
+    .AnyAsync(t => t.Id == tenantIdFromToken && t.IsActive);
 
     if (!tenantExists)
     {
@@ -64,7 +77,7 @@ public async Task<IActionResult> GetCandidates([FromQuery] int tenantId)
     // Retrieve candidates belonging to this tenant
     var candidates = await _context.Candidates
         .AsNoTracking()
-        .Where(c => c.TenantId == tenantId)
+        .Where(c => c.TenantId == tenantIdFromToken)
         .ToListAsync();
 
     return Ok(candidates);
@@ -74,9 +87,14 @@ public async Task<IActionResult> UpdateCandidate(
     int id,
     UpdateCandidateDto request)
 {
+
+    if (!TryGetTenantId(out var tenantId))
+{
+    return Unauthorized("Invalid tenant information.");
+}
     // Find the candidate using the given ID
     var candidate = await _context.Candidates
-        .FirstOrDefaultAsync(c => c.Id == id);
+    .FirstOrDefaultAsync(c => c.Id == id && c.TenantId == tenantId);
 
     // Check whether the candidate exists
     if (candidate == null)
@@ -99,9 +117,14 @@ public async Task<IActionResult> UpdateCandidate(
 [HttpDelete("{id}")]
 public async Task<IActionResult> DeleteCandidate(int id)
 {
+
+    if (!TryGetTenantId(out var tenantId))
+{
+    return Unauthorized("Invalid tenant information.");
+}
     // Find the candidate using the given ID
     var candidate = await _context.Candidates
-        .FirstOrDefaultAsync(c => c.Id == id);
+    .FirstOrDefaultAsync(c => c.Id == id && c.TenantId == tenantId);
 
     // Check whether the candidate exists
     if (candidate == null)
@@ -121,11 +144,15 @@ public async Task<IActionResult> DeleteCandidate(int id)
 public async Task<IActionResult> SearchCandidates(
     [FromQuery] SearchCandidatesDto request)
 {
+
+    if (!TryGetTenantId(out var tenantId))
+{
+    return Unauthorized("Invalid tenant information.");
+}
     // Start with candidates belonging to the requested tenant
     var query = _context.Candidates
-        .AsNoTracking()
-        .Where(c => c.TenantId == request.TenantId);
-
+    .AsNoTracking()
+    .Where(c => c.TenantId == tenantId);
     // Apply name search if provided
     if (!string.IsNullOrWhiteSpace(request.Name))
     {
@@ -244,6 +271,14 @@ return Ok(new
         (double)totalCount / request.PageSize),
     Candidates = candidates
 });
+}
+
+private bool TryGetTenantId(out int tenantId)
+{
+    return int.TryParse(
+        User.FindFirst("TenantId")?.Value,
+        out tenantId
+    );
 }
 
     }
