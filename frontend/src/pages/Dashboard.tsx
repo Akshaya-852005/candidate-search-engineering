@@ -13,6 +13,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [searchType, setSearchType] = useState("name");
   const [searchValue, setSearchValue] = useState("");
 
+  const [selectedEducations, setSelectedEducations] = useState<string[]>([]);
+const [showEducationOptions, setShowEducationOptions] = useState(false);
+
   const fetchCandidates = async (
     type: string = searchType,
     value: string = searchValue
@@ -29,8 +32,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         location:
           type === "location" ? trimmedValue || undefined : undefined,
 
-        education:
-          type === "education" ? trimmedValue || undefined : undefined,
+        educations:
+  type === "education" ? selectedEducations : undefined,
 
         gender:
           type === "gender" ? trimmedValue || undefined : undefined,
@@ -77,14 +80,24 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       }
     }
 
+    if (
+  searchType === "education" &&
+  selectedEducations.length === 0
+) {
+  setError("Please select at least one education option.");
+  return;
+}
+    setShowEducationOptions(false);
     fetchCandidates();
   };
 
   const handleClear = () => {
-    setSearchType("name");
-    setSearchValue("");
-    fetchCandidates("name", "");
-  };
+  setSearchType("name");
+  setSearchValue("");
+  setSelectedEducations([]);
+  setShowEducationOptions(false);
+  fetchCandidates("name", "");
+};
 
   return (
     <div>
@@ -93,64 +106,102 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       <div className="dashboard-container">
         <h1>Candidate Dashboard</h1>
         <p>Manage and search candidates in your organization.</p>
+        <h2>Candidate List</h2>       
+<div className="search-section">
+  <div className="search-toolbar">
 
-        <h2>Candidate List</h2>
+    <div className="filter-control">
+      <span className="filter-icon">☷</span>
 
-        <div className="search-section">
-          <div className="search-toolbar">
+      <select
+        value={searchType}
+        onChange={(event) => {
+          const selectedType = event.target.value;
+          setSearchType(selectedType);
+          setSearchValue("");
+          setSelectedEducations([]);
+          setShowEducationOptions(selectedType === "education");
+        }}
+        aria-label="Select search filter"
+      >
+        <option value="name">Name</option>
+        <option value="location">Location</option>
+        <option value="gender">Gender</option>
+        <option value="education">Education</option>
+        <option value="age">Age</option>
+      </select>
 
-            <div className="filter-control">
-              <span className="filter-icon">☷</span>
+      <span className="dropdown-icon">▾</span>
 
-              <select
-                value={searchType}
-                onChange={(event) => {
-                  setSearchType(event.target.value);
-                  setSearchValue("");
-                }}
-                aria-label="Select search filter"
-              >
-                <option value="name">Name</option>
-                <option value="location">Location</option>
-                <option value="gender">Gender</option>
-                <option value="education">Education</option>
-                <option value="age">Age</option>
-              </select>
-
-              <span className="dropdown-icon">▾</span>
-            </div>
-
-            <input
-              type={searchType === "age" ? "number" : "text"}
-              placeholder={`Search by ${searchType}...`}
-              value={searchValue}
-              onChange={(event) => setSearchValue(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  handleSearch();
-                }
-              }}
-              min={searchType === "age" ? "0" : undefined}
-            />
-
-            <button
-              className="search-button"
-              onClick={handleSearch}
-              disabled={loading}
-            >
-              Search
-            </button>
-
-            <button
-              className="clear-button"
-              onClick={handleClear}
-              disabled={loading}
-            >
-              Clear
-            </button>
-
-          </div>
+      {searchType === "education" && showEducationOptions && (
+        <div className="education-dropdown-menu">
+          {["B.Tech", "M.Tech", "MBA", "MCA", "PhD"].map(
+            (education) => (
+              <label key={education}>
+                <input
+                  type="checkbox"
+                  checked={selectedEducations.includes(education)}
+                  onChange={(event) => {
+                    if (event.target.checked) {
+                      setSelectedEducations([
+                        ...selectedEducations,
+                        education,
+                      ]);
+                    } else {
+                      setSelectedEducations(
+                        selectedEducations.filter(
+                          (item) => item !== education
+                        )
+                      );
+                    }
+                  }}
+                />
+                {education}
+              </label>
+            )
+          )}
         </div>
+      )}
+    </div>
+
+    {searchType === "education" ? (
+      <div className="education-selection-count">
+        {selectedEducations.length} selected
+      </div>
+    ) : (
+      <input
+        type={searchType === "age" ? "number" : "text"}
+        placeholder={`Search by ${searchType}...`}
+        value={searchValue}
+        onChange={(event) => setSearchValue(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            handleSearch();
+          }
+        }}
+        min={searchType === "age" ? "0" : undefined}
+      />
+    )}
+
+    <button
+      className="search-button"
+      onClick={handleSearch}
+      disabled={loading}
+    >
+      Search
+    </button>
+
+    <button
+      className="clear-button"
+      onClick={handleClear}
+      disabled={loading}
+    >
+      Clear
+    </button>
+
+  </div>
+</div>
+
 
         {loading && <p>Loading candidates...</p>}
 

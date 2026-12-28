@@ -100,6 +100,8 @@
 
 /* Filter Button */
 .filter-control {
+    position: relative;
+z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -214,4 +216,64 @@
   .search-toolbar button {
     flex: 1;
   }
+}
+
+.education-multiselect {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.education-dropdown-button {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333333;
+}
+
+.education-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 190px;
+  max-width: calc(100vw - 40px);
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  padding: 6px 0;
+  box-sizing: border-box;
+}
+
+.education-dropdown-menu label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333333;
+}
+
+.education-dropdown-menu label:hover {
+  background-color: #f3f4f6;
+}
+
+.education-dropdown-menu input[type="checkbox"] {
+  flex: 0 0 16px;
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
 }

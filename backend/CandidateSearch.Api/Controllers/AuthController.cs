@@ -27,60 +27,79 @@ namespace CandidateSearch.Api.Controllers
     _context = context;
     _passwordService = passwordService;
     _configuration = configuration;
+}        
+[HttpPost("register")]
+public async Task<IActionResult> Register(RegisterDto request)
+{
+    // Clean the organization name and email
+    var organizationName = request.OrganizationName.Trim();
+    var email = request.Email.Trim();
+
+    // Check whether the organization name is provided
+    if (string.IsNullOrWhiteSpace(organizationName))
+    {
+        return BadRequest("Organization name is required.");
+    }
+
+    // Check whether the email is already registered
+    var existingUser = await _context.AppUsers
+        .FirstOrDefaultAsync(u =>
+            u.Email.ToLower() == email.ToLower());
+
+    if (existingUser != null)
+    {
+        return BadRequest("Email is already registered.");
+    }
+
+    // Start a database transaction
+    await using var transaction =
+        await _context.Database.BeginTransactionAsync();
+
+    // Create a new organization
+    var tenant = new Tenant
+    {
+        Name = organizationName,
+        IsActive = true
+    };
+
+    _context.Tenants.Add(tenant);
+    await _context.SaveChangesAsync();
+
+    // Create the first recruiter account for this organization
+    var user = new AppUser
+    {
+        TenantId = tenant.Id,
+        Email = email,
+        PasswordHash = _passwordService.HashPassword(request.Password),
+        Role = "Recruiter"
+    };
+
+    _context.AppUsers.Add(user);
+    await _context.SaveChangesAsync();
+
+    // Confirm both database changes
+    await transaction.CommitAsync();
+
+    return Ok(new
+    {
+        Message = "Organization and user registered successfully.",
+        UserId = user.Id,
+        Email = user.Email,
+        TenantId = user.TenantId,
+        OrganizationName = tenant.Name
+    });
 }
 
-        [HttpPost("register")]
-        public async Task<IActionResult> Register(RegisterDto request)
-        {
-            // Check whether the tenant exists and is active
-            var tenant = await _context.Tenants.FindAsync(request.TenantId);
-
-            if (tenant == null || !tenant.IsActive)
-            {
-                return BadRequest("Invalid or inactive tenant.");
-            }
-
-            // Check whether the email is already registered in this tenant
-            var existingUser = await _context.AppUsers
-                .FirstOrDefaultAsync(u =>
-                    u.TenantId == request.TenantId &&
-                    u.Email == request.Email);
-
-            if (existingUser != null)
-            {
-                return BadRequest("Email is already registered.");
-            }
-
-            // Create a new user
-            var user = new AppUser
-            {
-                TenantId = request.TenantId,
-                Email = request.Email,
-                PasswordHash = _passwordService.HashPassword(request.Password),
-                Role = "Recruiter"
-            };
-
-            // Save the user in PostgreSQL
-            _context.AppUsers.Add(user);
-
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                Message = "User registered successfully.",
-                UserId = user.Id,
-                Email = user.Email,
-                TenantId = user.TenantId
-            });
-        }
 
 
 [HttpPost("login")]
 public async Task<IActionResult> Login(LoginDto request)
 {
     // Find the user using their email
-    var user = await _context.AppUsers
-        .FirstOrDefaultAsync(u => u.Email == request.Email);
+    var email = request.Email.Trim().ToLower();
+
+var user = await _context.AppUsers
+    .FirstOrDefaultAsync(u => u.Email.ToLower() == email);
 
     // Check whether the user exists and is active
     if (user == null || !user.IsActive)

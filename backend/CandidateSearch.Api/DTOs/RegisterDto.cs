@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace CandidateSearch.Api.DTOs
@@ -5,7 +6,8 @@ namespace CandidateSearch.Api.DTOs
     public class RegisterDto
     {
         [Required]
-        public int TenantId { get; set; }
+        [StringLength(150)]
+        public string OrganizationName { get; set; } = string.Empty;
 
         [Required]
         [EmailAddress]

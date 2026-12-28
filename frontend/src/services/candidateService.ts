@@ -20,6 +20,7 @@ export interface CandidateSearchParams {
   gender?: string;
   location?: string;
   education?: string;
+  educations?: string[];
   createdFrom?: string;
   createdTo?: string;
   pageNumber?: number;
@@ -49,10 +50,18 @@ export const searchCandidates = async (
   const queryParams = new URLSearchParams();
 
   Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== "") {
-      queryParams.append(key, String(value));
-    }
-  });
+  if (Array.isArray(value)) {
+    value.forEach((item) => {
+      queryParams.append(key, item);
+    });
+  } else if (
+    value !== undefined &&
+    value !== null &&
+    value !== ""
+  ) {
+    queryParams.append(key, String(value));
+  }
+});
 
   const response = await fetch(
     `${API_BASE_URL}/search?${queryParams.toString()}`,

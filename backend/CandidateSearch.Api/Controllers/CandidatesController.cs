@@ -189,7 +189,22 @@ if (!string.IsNullOrWhiteSpace(request.Location))
 }
 
 // Apply education filter if provided
-if (!string.IsNullOrWhiteSpace(request.Education))
+// Apply multiple education filters if provided
+if (request.Educations != null && request.Educations.Any())
+{
+    var selectedEducations = request.Educations
+        .Where(e => !string.IsNullOrWhiteSpace(e))
+        .Select(e => e.Trim().ToLower())
+        .ToArray();
+
+    if (selectedEducations.Length > 0)
+    {
+        query = query.Where(c =>
+            selectedEducations.Contains(c.Education.ToLower()));
+    }
+}
+// Keep the existing single education filter as a fallback
+else if (!string.IsNullOrWhiteSpace(request.Education))
 {
     query = query.Where(c =>
         EF.Functions.ILike(

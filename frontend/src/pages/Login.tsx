@@ -1,11 +1,14 @@
+
 import { useState } from "react";
 import "./Login.css";
 import { loginUser } from "../services/authService";
 
 function Login({
   onLoginSuccess,
+  onRegisterClick,
 }: {
   onLoginSuccess: () => void;
+  onRegisterClick: () => void;
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,10 +24,10 @@ function Login({
     try {
       const data = await loginUser({ email, password });
 
-     localStorage.setItem("token", data.token);
-localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
-onLoginSuccess();
+      onLoginSuccess();
     } catch (err) {
       setError(
         err instanceof Error
@@ -71,6 +74,17 @@ onLoginSuccess();
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>
+
+        <p>
+          Don't have an account?{" "}
+          <button
+            type="button"
+            onClick={onRegisterClick}
+            className="register-link"
+          >
+            Register
+          </button>
+        </p>
       </div>
     </div>
   );
