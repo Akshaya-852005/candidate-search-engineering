@@ -1,3 +1,4 @@
+
 const API_BASE_URL = "http://localhost:5181/api/candidates";
 
 export interface Candidate {
@@ -39,10 +40,10 @@ export interface CandidateSearchResponse {
   candidates: Candidate[];
 }
 
+// Search candidates
 export const searchCandidates = async (
   params: CandidateSearchParams = {}
 ): Promise<CandidateSearchResponse> => {
-
   const token = localStorage.getItem("token");
 
   if (!token) {
@@ -52,18 +53,18 @@ export const searchCandidates = async (
   const queryParams = new URLSearchParams();
 
   Object.entries(params).forEach(([key, value]) => {
-  if (Array.isArray(value)) {
-    value.forEach((item) => {
-      queryParams.append(key, item);
-    });
-  } else if (
-    value !== undefined &&
-    value !== null &&
-    value !== ""
-  ) {
-    queryParams.append(key, String(value));
-  }
-});
+    if (Array.isArray(value)) {
+      value.forEach((item) => {
+        queryParams.append(key, item);
+      });
+    } else if (
+      value !== undefined &&
+      value !== null &&
+      value !== ""
+    ) {
+      queryParams.append(key, String(value));
+    }
+  });
 
   const response = await fetch(
     `${API_BASE_URL}/search?${queryParams.toString()}`,
@@ -77,6 +78,35 @@ export const searchCandidates = async (
 
   if (!response.ok) {
     throw new Error("Unable to fetch candidates.");
+  }
+
+  return await response.json();
+};
+
+// Create candidate
+export const createCandidate = async (
+  candidate: Omit<
+    Candidate,
+    "id" | "createdAt" | "lastLoginAt" | "tenantId" | "userId"
+  >
+): Promise<Candidate> => {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("Please log in to continue.");
+  }
+
+  const response = await fetch(API_BASE_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(candidate),
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to add candidate.");
   }
 
   return await response.json();

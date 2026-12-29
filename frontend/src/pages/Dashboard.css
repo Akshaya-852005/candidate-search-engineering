@@ -326,3 +326,181 @@ z-index: 100;
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Add Candidate Section */
+.add-candidate-section {
+  width: 100%;
+  margin: 25px auto 35px;
+  text-align: center;
+}
+
+/* Add Candidate Button */
+.add-candidate-section > button {
+  padding: 10px 22px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.add-candidate-section > button:hover {
+  background-color: #1d4ed8;
+}
+
+/* Form Container */
+.add-candidate-form {
+  max-width: 600px;
+  margin: 25px auto;
+  padding: 25px;
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  text-align: left;
+}
+
+.add-candidate-form h2 {
+  text-align: center;
+  color: #1e293b;
+  margin: 0 0 15px;
+  font-size: 24px;
+}
+
+/* Form Inputs */
+.add-candidate-form input,
+.add-candidate-form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: white;
+  color: #1e293b;
+  font-size: 15px;
+}
+
+/* Form Buttons */
+.add-candidate-form button {
+  padding: 11px;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.add-candidate-form button:first-of-type {
+  background-color: #2563eb;
+  color: white;
+}
+
+.add-candidate-form button:last-of-type {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.add-candidate-form button:hover {
+  opacity: 0.85;
+}
+
+/* Mobile Layout */
+@media (max-width: 600px) {
+  .add-candidate-form {
+    width: 90%;
+    padding: 18px;
+  }
+}
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+.menu-container {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+}
+
+.menu-button {
+  font-size: 27px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #1e293b;
+  padding: 8px 12px;
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 45px;
+  width: 190px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.dropdown-menu button {
+  display: block;
+  width: 100%;
+  padding: 12px 15px;
+  border: none;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.dropdown-menu button:hover {
+  background: #f1f5f9;
+}
+
+/* Add Candidate Page */
+.add-candidate-form {
+  max-width: 550px;
+  margin: 40px auto;
+  padding: 35px;
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+}
+
+/* Input focus effect */
+.add-candidate-form input:focus,
+.add-candidate-form select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* Form button hover */
+.add-candidate-form button {
+  transition: background-color 0.2s ease;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pagination-ellipsis {
+  padding: 8px 4px;
+  color: #64748b;
+  font-size: 14px;
+}
