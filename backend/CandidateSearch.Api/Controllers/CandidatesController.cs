@@ -233,6 +233,30 @@ if (request.CreatedTo.HasValue)
     query = query.Where(c =>
         c.CreatedAt < createdToUtc);
 }
+
+// Apply starting date filter for last login
+if (request.LastLoginFrom.HasValue)
+{
+    var lastLoginFromUtc = DateTime.SpecifyKind(
+        request.LastLoginFrom.Value.Date,
+        DateTimeKind.Utc);
+
+    query = query.Where(c =>
+        c.LastLoginAt.HasValue &&
+        c.LastLoginAt.Value >= lastLoginFromUtc);
+}
+
+// Apply ending date filter for last login
+if (request.LastLoginTo.HasValue)
+{
+    var lastLoginToUtc = DateTime.SpecifyKind(
+        request.LastLoginTo.Value.Date.AddDays(1),
+        DateTimeKind.Utc);
+
+    query = query.Where(c =>
+        c.LastLoginAt.HasValue &&
+        c.LastLoginAt.Value < lastLoginToUtc);
+}
 // Validate sorting order
 if (request.SortOrder.ToLower() != "asc" &&
     request.SortOrder.ToLower() != "desc")

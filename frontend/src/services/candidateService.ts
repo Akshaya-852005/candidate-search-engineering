@@ -23,6 +23,8 @@ export interface CandidateSearchParams {
   educations?: string[];
   createdFrom?: string;
   createdTo?: string;
+  lastLoginFrom?: string;
+  lastLoginTo?: string;
   pageNumber?: number;
   pageSize?: number;
   sortBy?: string;

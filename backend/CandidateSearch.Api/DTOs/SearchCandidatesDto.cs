@@ -26,6 +26,10 @@ namespace CandidateSearch.Api.DTOs
 
         public DateTime? CreatedTo { get; set; }
 
+        public DateTime? LastLoginFrom { get; set; }
+
+        public DateTime? LastLoginTo { get; set; }
+
         [Range(1, int.MaxValue)]
         public int PageNumber { get; set; } = 1;
 
