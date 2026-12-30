@@ -388,6 +388,29 @@ The following areas were tested:
 
 **Note:** Candidate update and delete operations are implemented in the backend API, but corresponding frontend interfaces are not currently implemented. Cross-tenant update and delete behavior has not been fully verified through direct API testing. Last login date filtering also requires further functional verification.
 
+## Demo Accounts and Test Data
+
+### Multi-Tenant Demo Setup
+
+The application is configured with six active tenants in the PostgreSQL performance database.
+
+For demonstration and testing purposes, recruiter login accounts are available for Tenant 1 and Tenant 6.
+
+| Tenant ID | Recruiter Email | Approximate Candidate Records |
+|---|---|---:|
+| 1 | performance.test@example.com | 200,000 |
+| 6 | tenant2.test@example.com | 200,000 |
+
+### Testing Instructions
+
+1. Start the backend and frontend using the setup instructions above.
+2. Log in using one of the available demo recruiter accounts.
+3. Verify that the dashboard displays candidates belonging to the logged-in tenant.
+4. Test candidate search using different filters and pagination.
+5. Log in using the other tenant's account and verify that its candidate records are isolated.
+
+**Note:** These demo accounts and candidate records exist in the prepared PostgreSQL performance database. They are not automatically created when the repository is cloned. Demo passwords are not included in this repository and can be shared separately for evaluation if required.
+
 ## Limitations and Future Improvements
 
 - Performance testing was conducted with approximately 1 million records, not 10 million, due to available hardware resources.
